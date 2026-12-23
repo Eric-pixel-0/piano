@@ -184,7 +184,8 @@ select{width:100%;height:46px;border-radius:9px;border:1px solid var(--linha);ba
   #bar .ico{flex-direction:column;gap:1px;padding:0 6px;font-size:10.5px;line-height:1.1;min-width:44px}#bar .ico svg.ic{width:19px;height:19px}#bar .ico .pt{width:15px;height:15px;margin:2px}
   #bar .duas{min-width:84px;padding:0 9px;font-size:13px}#bar .met .tb{padding:0 8px}
 }
-@media(max-width:700px){.bar{flex-wrap:wrap}.modes{flex:1 1 240px;order:-2}#bCheia{order:-1;flex:0 0 58px!important}.sp{display:none}#bar .ico{flex:1 1 44px}.nav .t1n{display:none}#player .tit{flex-basis:calc(100% - 60px)}#player .seg{flex:1 1 auto}}
+@media(max-width:700px){.bar{flex-wrap:wrap}.modes{flex:1 1 240px;order:-2}#bCheia{order:-1;flex:0 0 58px!important}.sp{display:none}#bar .ico{flex:1 1 auto;min-width:0;padding:0 3px;font-size:10px}.nav .t1n{display:none}#player .tit{flex-basis:calc(100% - 60px)}#player .seg{flex:1 1 auto}}
+@media(max-width:470px){#bar .duas{min-width:0;padding:0 6px;font-size:12px}#bar .met .tb{padding:0 5px;min-width:34px}#bar .ico{padding:0 1px}}
 @media(max-width:560px){#sheet{left:0;width:auto;bottom:auto;max-height:max(330px,calc(100% - var(--hkb,0px)))}#sheet .corpo{flex:1 1 auto}}
 @media(max-height:430px){.tb{height:36px}.seg button{min-height:30px}.bar{padding-top:max(3px,env(safe-area-inset-top));padding-bottom:3px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -234,6 +235,7 @@ function h(t,p,...c){
     else if(k==='html')e.innerHTML=v;else if(k.slice(0,5)==='aria-'&&v!=null)e.setAttribute(k,String(v));else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}
   c.flat(9).forEach(x=>{if(x!=null&&x!==false)e.append(x)});return e}
 const IC={
+  baixar:'<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>',importar:'<path d="M12 15V4M7 8.500l5-5 5 5M5 20h14"/>',
   met:'<path d="M9 3h6l4 18H5z"/><path d="M12 16l6-10"/><path d="M6.4 16h11.2"/>',
   esc:'<path d="M3 20h4v-4h4v-4h4V8h4V4"/>',lista:'<path d="M4 6h11M4 12h11M4 18h7"/><path class="f" d="M17 11l5 3.5-5 3.5z"/>',
   aju:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
@@ -666,6 +668,38 @@ function recTxt(){const b=$('#bRec');b.setAttribute('aria-pressed',R.on);b.setAt
 const tempo=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const doGrav=g=>({titulo:g.nome,notas:g.notas.map(x=>({...x})),bpm:g.met&&g.met.bpm,beats:g.met&&g.met.beats,sus:g.sus,mode:g.mode,oct:g.oct,left:g.left,de:'gravacoes'});
 
+/* ───────── salvar e importar gravações ───────── */
+async function baixa(gs){
+  // nomes de arquivo não aceitam / nem : por isso os traços
+  const d=new Date(),z=n=>String(n).padStart(2,'0'),nome=`0_piano_${z(d.getDate())}-${z(d.getMonth()+1)}-${d.getFullYear()}_${z(d.getHours())}-${z(d.getMinutes())}-${z(d.getSeconds())}.json`;
+  const f=new File([JSON.stringify({formato:'piano-gravacoes',versao:1,gravacoes:gs})],nome,{type:'application/json'});
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios&&navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
+  const u=URL.createObjectURL(f),a=h('a',{href:u,download:nome});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);aviso('Baixando '+nome)}
+/* lê um arquivo salvo e aproveita só o que for válido */
+function leGravacoes(txt){
+  let d;try{d=JSON.parse(txt.replace(/^\ufeff/,''))}catch(e){return[]}
+  const l=Array.isArray(d)?d:d&&Array.isArray(d.gravacoes)?d.gravacoes:d&&Array.isArray(d.notas)?[d]:[];
+  const num=(v,a,b,p)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):p,m3=v=>Math.round(v*1000)/1000,o=[];
+  for(const g of l){
+    if(!g||!Array.isArray(g.notas))continue;const notas=[];
+    for(const x of g.notas.slice(0,20000)){if(!x||!Number.isInteger(x.n)||!KEYS[x.n]||!(x.t>=0&&x.t<=36000)||!(x.d>0&&x.d<=600)||typeof x.t+typeof x.d!=='numbernumber')continue;
+      const y={n:x.n,t:m3(x.t),d:m3(Math.max(.05,x.d)),r:x.r===1?1:0};if(typeof x.c==='string'&&x.c)y.c=x.c.slice(0,24);notas.push(y)}
+    if(!notas.length)continue;notas.sort((a,b)=>a.t-b.t||a.n-b.n);
+    const mt=g.met&&num(g.met.bpm,30,260)?{bpm:num(g.met.bpm,30,260),beats:Math.round(num(g.met.beats,1,7,4))}:null,lf=Array.isArray(g.left)?g.left:[];
+    o.push({id:Number.isSafeInteger(g.id)&&g.id>0?g.id:0,nome:(typeof g.nome==='string'?g.nome.trim().slice(0,60):'')||'Gravação importada',data:num(g.data,0,4e12,Date.now()),
+      mode:['single','dual','chord'].includes(g.mode)?g.mode:'single',oct:Math.round(num(g.oct,1,8,2)),left:[num(lf[0],0,NW,23),num(lf[1],0,NW,9)],sus:Object.keys(SUS).includes(g.sus)?g.sus:'hold',met:mt,notas})}
+  return o}
+/* junta à lista só o que ainda não está nela */
+async function importa(fs){
+  const lidas=[];for(const f of fs)try{lidas.push(...leGravacoes(await f.text()))}catch(e){}
+  if(!fs.length)return;if(!lidas.length){aviso(fs.length>1?'Estes arquivos não têm gravações do piano':'Este arquivo não tem gravações do piano');return}
+  const cara=g=>JSON.stringify(g.notas.map(x=>[x.n,x.t,x.d,x.r,x.c||0])),tem=new Set(GR.map(cara)),ids=new Set(GR.map(g=>g.id)),novas=[];let livre=Date.now();
+  for(const g of lidas){const c=cara(g);if(tem.has(c))continue;tem.add(c);if(!g.id||ids.has(g.id)){while(ids.has(livre))livre++;g.id=livre}ids.add(g.id);novas.push(g)}
+  const rep=lidas.length-novas.length;
+  if(novas.length){GR.push(...novas);GR.sort((a,b)=>b.id-a.id);novas.forEach(g=>{const m=/^Gravação (\d+)$/.exec(g.nome);if(m)S.n=Math.max(S.n,+m[1])});salvaGr();abre('gravacoes')}
+  aviso(!novas.length?(rep===1?'Esta gravação já está na lista':'Estas gravações já estão na lista'):(novas.length===1?novas[0].nome+' importada':novas.length+' gravações importadas')+(rep?`. ${rep} já ${rep===1?'estava':'estavam'} na lista.`:''))}
+
 /* ───────── escalas ───────── */
 const nomeEsc=()=>{const s=SC[S.esc.id];return nomeS(S.esc.r)+' '+s.nome.replace(/ \(.*/,'').replace(/^./,c=>c.toLowerCase())};
 function musicaEscala(){
@@ -849,13 +883,17 @@ const PAINEL={
       h('h3',{},'Notas por batida'),seg('Notas por batida',[1,2,3,4].map(n=>[String(n),n]),e.div,x=>e.div=x),
       h('div',{style:'height:8px'}),chave('Marcar no teclado','Um traço verde nas notas da escala e um vermelho na tônica.',e.mark,x=>{e.mark=x;marcaEscala()}));
     pe.append(h('button',{class:'bt',onclick:()=>P.abre(musicaEscala(),'ouvir')},'Ouvir'),h('button',{class:'bt p',onclick:()=>P.abre(musicaEscala(),'tocar')},'Eu toco'));v()},
-  gravacoes(c){
-    if(!GR.length){c.append(h('p',{class:'d'},'Nada gravado ainda. Toque em Gravar, toque o que quiser e toque de novo para parar. A gravação aparece aqui para ouvir ou tocar junto com a cascata.'));return}
-    if(!guardou)c.append(h('p',{class:'d'},'Este navegador não está guardando as gravações. Elas somem ao fechar a página.'));
+  gravacoes(c,pe){
+    const esc=h('input',{type:'file',hidden:true,multiple:true,accept:'application/json,.json,text/plain,application/octet-stream',onchange:e=>importa([...e.target.files])});
+    c.append(esc);pe.append(h('button',{class:'bt',html:ic('importar')+'<span>Importar</span>',onclick:()=>esc.click()}),
+      GR.length?h('button',{class:'bt',html:ic('baixar')+'<span>Salvar todas</span>',onclick:()=>baixa(GR)}):'');
+    if(!GR.length){c.append(h('p',{class:'d'},'Nada gravado ainda. Toque em Gravar, toque o que quiser e toque de novo para parar. A gravação aparece aqui para ouvir ou tocar junto com a cascata. Se você tem uma gravação salva em arquivo, toque em Importar.'));return}
+    if(!guardou)c.append(h('p',{class:'d'},'As gravações novas não estão sendo guardadas e somem ao fechar a página. Salve em arquivo para não perder.'));
     GR.forEach((g,i)=>{const f=Math.max(...g.notas.map(x=>x.t+x.d)),d=new Date(g.data);
       c.append(h('div',{class:'gr'},h('input',{value:g.nome,'aria-label':'Nome da gravação',maxlength:60,onchange:e=>{g.nome=e.target.value.trim()||g.nome;e.target.value=g.nome;salvaGr()},onkeydown:e=>{if(e.key==='Enter')e.target.blur()}}),
         h('small',{},`${tempo(Math.max(1,Math.round(f)))}, ${g.notas.length} ${g.notas.length===1?'nota':'notas'}, ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} às ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`),
         h('div',{},h('button',{class:'bt',onclick:()=>P.abre(doGrav(g),'ouvir')},'Ouvir'),h('button',{class:'bt p',onclick:()=>P.abre(doGrav(g),'tocar')},'Eu toco'),
+          h('button',{class:'bt m','aria-label':'Salvar em arquivo',html:ic('baixar'),onclick:()=>baixa([g])}),
           h('button',{class:'bt m','aria-label':'Apagar '+g.nome,html:ic('lixo'),onclick:()=>{GR.splice(i,1);salvaGr();abre('gravacoes');aviso(g.nome+' apagada',[['Desfazer',()=>{GR.splice(i,0,g);salvaGr();if(folha==='gravacoes')abre('gravacoes')}]])}}))))})},
   acorde(c,pe){
     const muda=sel>=0;ed=muda?{...S.chords[sel]}:{r:N(0),q:'',inv:0,oct:0,...(ed||{})};const a0=ed;
@@ -923,3 +961,101 @@ A.init();
 </script>
 </body>
 </html>
+<!--
+The "Acid" font embedded above holds only five musical signs (flat, sharp, natural, double flat, double sharp). Four are based on DejaVu Sans Bold, under this license:
+
+Fonts are (c) Bitstream (see below). DejaVu changes are in public domain. Glyphs imported from Arev fonts are (c) Tavmjung Bah (see below)
+
+Bitstream Vera Fonts Copyright
+
+Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is
+a trademark of Bitstream, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the fonts accompanying this license ("Fonts") and associated
+documentation files (the "Font Software"), to reproduce and distribute the
+Font Software, including without limitation the rights to use, copy, merge,
+publish, distribute, and/or sell copies of the Font Software, and to permit
+persons to whom the Font Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright and trademark notices and this permission notice shall
+be included in all copies of one or more of the Font Software typefaces.
+
+The Font Software may be modified, altered, or added to, and in particular
+the designs of glyphs or characters in the Fonts may be modified and
+additional glyphs or characters may be added to the Fonts, only if the fonts
+are renamed to names not containing either the words "Bitstream" or the word
+"Vera".
+
+This License becomes null and void to the extent applicable to Fonts or Font
+Software that has been modified and is distributed under the "Bitstream
+Vera" names.
+
+The Font Software may be sold as part of a larger software package but no
+copy of one or more of the Font Software typefaces may be sold by itself.
+
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT,
+TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL BITSTREAM OR THE GNOME
+FOUNDATION BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING
+ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
+THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE
+FONT SOFTWARE.
+
+Except as contained in this notice, the names of Gnome, the Gnome
+Foundation, and Bitstream Inc., shall not be used in advertising or
+otherwise to promote the sale, use or other dealings in this Font Software
+without prior written authorization from the Gnome Foundation or Bitstream
+Inc., respectively. For further information, contact: fonts at gnome dot
+org. 
+
+Arev Fonts Copyright
+
+Copyright (c) 2006 by Tavmjong Bah. All Rights Reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the fonts accompanying this license ("Fonts") and
+associated documentation files (the "Font Software"), to reproduce
+and distribute the modifications to the Bitstream Vera Font Software,
+including without limitation the rights to use, copy, merge, publish,
+distribute, and/or sell copies of the Font Software, and to permit
+persons to whom the Font Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright and trademark notices and this permission notice
+shall be included in all copies of one or more of the Font Software
+typefaces.
+
+The Font Software may be modified, altered, or added to, and in
+particular the designs of glyphs or characters in the Fonts may be
+modified and additional glyphs or characters may be added to the
+Fonts, only if the fonts are renamed to names not containing either
+the words "Tavmjong Bah" or the word "Arev".
+
+This License becomes null and void to the extent applicable to Fonts
+or Font Software that has been modified and is distributed under the 
+"Tavmjong Bah Arev" names.
+
+The Font Software may be sold as part of a larger software package but
+no copy of one or more of the Font Software typefaces may be sold by
+itself.
+
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL
+TAVMJONG BAH BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Except as contained in this notice, the name of Tavmjong Bah shall not
+be used in advertising or otherwise to promote the sale, use or other
+dealings in this Font Software without prior written authorization
+from Tavmjong Bah. For further information, contact: tavmjong @ free
+. fr.
+-->
