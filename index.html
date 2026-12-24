@@ -184,11 +184,19 @@ select{width:100%;height:46px;border-radius:9px;border:1px solid var(--linha);ba
   #bar .ico{flex-direction:column;gap:1px;padding:0 6px;font-size:10.5px;line-height:1.1;min-width:44px}#bar .ico svg.ic{width:19px;height:19px}#bar .ico .pt{width:15px;height:15px;margin:2px}
   #bar .duas{min-width:84px;padding:0 9px;font-size:13px}#bar .met .tb{padding:0 8px}
 }
-@media(max-width:700px){.bar{flex-wrap:wrap}.modes{flex:1 1 240px;order:-2}#bCheia{order:-1;flex:0 0 58px!important}.sp{display:none}#bar .ico{flex:1 1 auto;min-width:0;padding:0 3px;font-size:10px}.nav .t1n{display:none}#player .tit{flex-basis:calc(100% - 60px)}#player .seg{flex:1 1 auto}}
+@media(max-width:700px){.bar{flex-wrap:wrap}.modes{flex:1 1 240px;order:-2}#bCheia{order:-1;flex:0 0 auto!important;min-width:54px!important}.sp{display:none}#bar .ico{flex:1 1 auto;min-width:0;padding:0 3px;font-size:10px}.nav .t1n{display:none}#player .tit{flex-basis:calc(100% - 60px)}#player .seg{flex:1 1 auto}}
 @media(max-width:470px){#bar .duas{min-width:0;padding:0 6px;font-size:12px}#bar .met .tb{padding:0 5px;min-width:34px}#bar .ico{padding:0 1px}}
 @media(max-width:560px){#sheet{left:0;width:auto;bottom:auto;max-height:max(330px,calc(100% - var(--hkb,0px)))}#sheet .corpo{flex:1 1 auto}}
 @media(max-height:430px){.tb{height:36px}.seg button{min-height:30px}.bar{padding-top:max(3px,env(safe-area-inset-top));padding-bottom:3px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#idioma{margin:auto;border:0;border-radius:14px;padding:20px 22px 18px;width:min(440px,92vw);background:var(--painel);color:var(--txt);text-align:center;box-shadow:0 16px 50px rgba(0,0,0,.55)}
+#idioma::backdrop{background:rgba(10,24,20,.72)}
+#idioma svg.ic{width:30px;height:30px;margin:0 auto 6px;color:var(--txt2)}
+#idioma h2{font-size:20px;font-weight:650;letter-spacing:-.01em}
+#idioma div{display:flex;gap:8px;margin:16px 0 12px}
+#idioma .bt{min-height:52px;font-size:16px}
+#idioma p{font-size:13px;color:var(--txt2)}
+@media(max-width:430px){#idioma div{flex-direction:column}#idioma .bt{flex:none}}
 </style>
 </head>
 <body>
@@ -224,6 +232,106 @@ select{width:100%;height:46px;border-radius:9px;border:1px solid var(--linha);ba
 </div>
 <script>
 (()=>{'use strict';
+/* ───────── idiomas ─────────
+   O texto em português é a chave. Cada linha: português, inglês, espanhol. {x} é preenchido na hora.
+   Para incluir outro idioma: acrescente uma coluna em cada linha e uma entrada em IDIOMAS e NOTAS. */
+const IDIOMAS=[['pt','Português','pt-BR'],['en','English','en-US'],['es','Español','es']];
+const NOTAS={pt:['Dó','Ré','Mi','Fá','Sol','Lá','Si'],en:['Do','Re','Mi','Fa','Sol','La','Ti'],es:['Do','Re','Mi','Fa','Sol','La','Si']};
+const TEXTOS=[
+ ['Idioma','Language','Idioma'],
+ ['Dá para mudar depois em Ajustes.','You can change this later in Settings.','Puedes cambiarlo después en Ajustes.'],
+ // barra de cima
+ ['Modo do teclado','Keyboard mode','Modo del teclado'],['Simples','Single','Simple'],['Linha dupla','Two rows','Dos filas'],['Acordes','Chords','Acordes'],
+ ['Sustain','Sustain','Sustain'],['Metrônomo','Metronome','Metrónomo'],['Ajustar metrônomo','Metronome settings','Ajustar metrónomo'],
+ ['Gravar','Record','Grabar'],['Parar gravação','Stop recording','Detener grabación'],['Escalas','Scales','Escalas'],['Gravações','Recordings','Grabaciones'],
+ ['Ajustes','Settings','Ajustes'],['Tela cheia','Full screen','Pantalla completa'],['Este navegador não permitiu a tela cheia','This browser did not allow full screen','Este navegador no permitió la pantalla completa'],
+ // cascata
+ ['Voltar','Back','Volver'],['Quem toca','Who plays','Quién toca'],['Ouvir','Listen','Escuchar'],['Eu toco','I play','Yo toco'],['Voltar ao início','Back to start','Volver al inicio'],
+ ['Tocar','Play','Tocar'],['Pausar','Pause','Pausar'],['Continuar','Continue','Continuar'],['Mais devagar','Slower','Más lento'],['Mais rápido','Faster','Más rápido'],
+ ['Esperar','Wait','Esperar'],['Repetir','Loop','Repetir'],['Posição na música','Position in the song','Posición en la canción'],
+ ['A cascata espera você acertar cada nota','The bars wait until you play each note right','La cascada espera a que aciertes cada nota'],
+ ['A cascata segue sem esperar','The bars keep falling without waiting','La cascada sigue sin esperar'],
+ ['Repetir ligado','Loop on','Repetición activada'],['Repetir desligado','Loop off','Repetición desactivada'],
+ ['Você chegou ao fim','You reached the end','Llegaste al final'],['{a} de {b} notas certas','{a} of {b} notes right','{a} de {b} notas correctas'],
+ ['Nenhum toque errado.','No wrong notes.','Ninguna nota equivocada.'],['1 toque errado.','1 wrong note.','1 nota equivocada.'],['{n} toques errados.','{n} wrong notes.','{n} notas equivocadas.'],
+ ['Tocar de novo','Play again','Tocar de nuevo'],
+ // teclado
+ ['Teclado','Keyboard','Teclado'],['Teclado de baixo','Lower keyboard','Teclado de abajo'],['Região do teclado','Keyboard position','Zona del teclado'],
+ ['Uma oitava mais grave','One octave lower','Una octava más grave'],['Uma oitava mais aguda','One octave higher','Una octava más aguda'],['Menos oitavas','Fewer octaves','Menos octavas'],['Mais oitavas','More octaves','Más octavas'],
+ ['88 teclas','88 keys','88 teclas'],['1 oitava','1 octave','1 octava'],['{n} oitavas','{n} octaves','{n} octavas'],
+ ['Travado','Locked','Bloqueado'],['Solto','Free','Libre'],['Travar visualização','Lock the view','Bloquear la vista'],
+ ['Travado: escorregar o dedo toca as notas do caminho','Locked: sliding your finger plays the notes along the way','Bloqueado: deslizar el dedo toca las notas del camino'],
+ ['Solto: escorregar o dedo arrasta o teclado','Free: sliding your finger moves the keyboard','Libre: deslizar el dedo mueve el teclado'],
+ // ajustes
+ ['O que aparece nas teclas','What the keys show','Qué aparece en las teclas'],['Nomes','Names','Nombres'],['Dó, Ré, Mi','Do, Re, Mi','Do, Re, Mi'],['Cifras','Letters','Cifrado'],
+ ['Com os dois desligados, as teclas ficam sem nada escrito.','With both off, the keys stay blank.','Con los dos desactivados, las teclas quedan en blanco.'],
+ ['Acidentes','Accidentals','Alteraciones'],['♯ e ♭','♯ and ♭','♯ y ♭'],['Todos','All','Todas'],
+ ['Só sustenidos nas teclas pretas.','Only sharps on the black keys.','Solo sostenidos en las teclas negras.'],['Só bemóis nas teclas pretas.','Only flats on the black keys.','Solo bemoles en las teclas negras.'],
+ ['Sustenido em cima e bemol embaixo na mesma tecla. Fá♭ aparece no Mi, na altura dos bemóis.','Sharp on top and flat below on the same key. F♭ shows on the E key, level with the flats.','Sostenido arriba y bemol abajo en la misma tecla. Fa♭ aparece en el Mi, a la altura de los bemoles.'],
+ ['Dobrado sustenido, sustenido, bemol e dobrado bemol, cada um na sua altura.','Double sharp, sharp, flat and double flat, each at its own level.','Doble sostenido, sostenido, bemol y doble bemol, cada uno a su altura.'],
+ ['Tamanho','Size','Tamaño'],['Travado, escorregar o dedo toca as notas do caminho. Solto, arrasta o teclado.','Locked, sliding your finger plays the notes along the way. Free, it moves the keyboard.','Bloqueado, deslizar el dedo toca las notas del camino. Libre, mueve el teclado.'],
+ ['Nota curta','Short note','Nota corta'],['A nota para logo, mesmo com o dedo na tecla.','The note stops soon, even with your finger on the key.','La nota se corta enseguida, aunque sigas pulsando la tecla.'],
+ ['Ao segurar','While held','Mantener'],['A nota dura enquanto você estiver apertando.','The note lasts as long as you hold the key.','La nota dura mientras mantienes la tecla.'],
+ ['Pedal','Pedal','Pedal'],['A nota continua soando depois que você solta.','The note keeps ringing after you let go.','La nota sigue sonando después de soltar.'],
+ ['Som','Sound','Sonido'],['Piano','Piano','Piano'],['Elétrico','Electric','Eléctrico'],['Órgão','Organ','Órgano'],['Volume','Volume','Volumen'],['Diminuir','Decrease','Disminuir'],['Aumentar','Increase','Aumentar'],['Fechar','Close','Cerrar'],
+ // metrônomo
+ ['Mais lento','Slower','Más lento'],['batidas por minuto','beats per minute','pulsos por minuto'],['Batidas por minuto','Beats per minute','Pulsos por minuto'],
+ ['Marcar o ritmo com toques','Tap the tempo','Marcar el ritmo con toques'],['Tempos por compasso','Beats per bar','Tiempos por compás'],['Volume do metrônomo','Metronome volume','Volumen del metrónomo'],
+ ['Ligar metrônomo','Turn metronome on','Activar metrónomo'],['Desligar metrônomo','Turn metronome off','Desactivar metrónomo'],
+ // escalas
+ ['Nota','Note','Nota'],['Escala','Scale','Escala'],['Subindo','Going up','Subiendo'],['Descendo','Going down','Bajando'],['Sentido','Direction','Dirección'],['Sobe','Up','Sube'],['Desce','Down','Baja'],['Sobe e desce','Up and down','Sube y baja'],
+ ['Oitavas','Octaves','Octavas'],['Notas por batida','Notes per beat','Notas por pulso'],['Marcar no teclado','Mark on the keyboard','Marcar en el teclado'],
+ ['Um traço verde nas notas da escala e um vermelho na tônica.','A green line on the scale notes and a red one on the root.','Una línea verde en las notas de la escala y una roja en la tónica.'],
+ ['Maiores e menores','Major and minor','Mayores y menores'],['Modos gregos','Modes','Modos griegos'],['Pentatônicas e blues','Pentatonic and blues','Pentatónicas y blues'],
+ ['Modos da menor melódica','Melodic minor modes','Modos de la menor melódica'],['Modos da menor harmônica','Harmonic minor modes','Modos de la menor armónica'],['Simétricas','Symmetric','Simétricas'],['Outras','Others','Otras'],
+ ['Maior','Major','Mayor'],['Menor','Minor','Menor'],['Menor natural','Natural minor','Menor natural'],['Menor harmônica','Harmonic minor','Menor armónica'],
+ ['Menor melódica (desce como natural)','Melodic minor (natural going down)','Menor melódica (baja como natural)'],['Menor bachiana (melódica nos dois sentidos)','Jazz melodic minor (same both ways)','Menor bachiana (melódica en los dos sentidos)'],['Maior harmônica','Harmonic major','Mayor armónica'],
+ ['Jônio','Ionian','Jónico'],['Dórico','Dorian','Dórico'],['Frígio','Phrygian','Frigio'],['Lídio','Lydian','Lidio'],['Mixolídio','Mixolydian','Mixolidio'],['Eólio','Aeolian','Eólico'],['Lócrio','Locrian','Locrio'],
+ ['Pentatônica maior','Major pentatonic','Pentatónica mayor'],['Pentatônica menor','Minor pentatonic','Pentatónica menor'],['Blues menor','Minor blues','Blues menor'],['Blues maior','Major blues','Blues mayor'],
+ ['Dórico ♭2','Dorian ♭2','Dórico ♭2'],['Lídio aumentado','Lydian augmented','Lidio aumentado'],['Lídio dominante (nordestina)','Lydian dominant','Lidio dominante'],['Mixolídio ♭6','Mixolydian ♭6','Mixolidio ♭6'],['Lócrio ♮2','Locrian ♮2','Locrio ♮2'],['Alterada (superlócrio)','Altered (super Locrian)','Alterada (superlocria)'],
+ ['Lócrio ♮6','Locrian ♮6','Locrio ♮6'],['Jônio aumentado','Ionian augmented','Jónico aumentado'],['Dórico ♯4','Dorian ♯4','Dórico ♯4'],['Frígio dominante','Phrygian dominant','Frigio dominante'],['Lídio ♯2','Lydian ♯2','Lidio ♯2'],['Superlócrio 𝄫7','Super Locrian 𝄫7','Superlocria 𝄫7'],
+ ['Cromática','Chromatic','Cromática'],['Tons inteiros','Whole tone','Tonos enteros'],['Diminuta (tom e semitom)','Diminished (whole-half)','Disminuida (tono y semitono)'],['Dominante diminuta (semitom e tom)','Dominant diminished (half-whole)','Dominante disminuida (semitono y tono)'],['Aumentada','Augmented','Aumentada'],
+ ['Húngara menor','Hungarian minor','Húngara menor'],['Cigana (dupla harmônica)','Double harmonic','Doble armónica'],['Napolitana menor','Neapolitan minor','Napolitana menor'],['Napolitana maior','Neapolitan major','Napolitana mayor'],
+ ['Bebop dominante','Bebop dominant','Bebop dominante'],['Bebop maior','Bebop major','Bebop mayor'],['Hirajoshi','Hirajoshi','Hirajoshi'],['In sen','In sen','In sen'],['Enigmática','Enigmatic','Enigmática'],
+ // acordes
+ ['Acorde','Chord','Acorde'],['Novo acorde','New chord','Nuevo acorde'],['Mudar acorde','Change chord','Cambiar acorde'],['Adicionar acorde','Add chord','Añadir acorde'],['Editar','Edit','Editar'],['Pronto','Done','Listo'],
+ ['Jeito de tocar o acorde','How the chord is played','Forma de tocar el acorde'],['Junto','Together','Junto'],['Arpejo','Arpeggio','Arpegio'],
+ ['Toque em um acorde para mudar, mover ou remover','Tap a chord to change, move or remove it','Toca un acorde para cambiarlo, moverlo o quitarlo'],
+ ['Nenhum acorde ainda. Adicione os acordes que você quer usar e toque neles na ordem que quiser.','No chords yet. Add the chords you want to use and tap them in any order you like.','Todavía no hay acordes. Añade los que quieras usar y tócalos en el orden que prefieras.'],
+ ['Tipo','Type','Tipo'],['Inversão','Inversion','Inversión'],['Raiz','Root','Raíz'],['1ª','1st','1.ª'],['2ª','2nd','2.ª'],['3ª','3rd','3.ª'],['Posição','Position','Posición'],['Oitava','Octave','Octava'],
+ ['Mover para a esquerda','Move left','Mover a la izquierda'],['Mover para a direita','Move right','Mover a la derecha'],['Remover','Remove','Quitar'],['Adicionar','Add','Añadir'],['Desfazer','Undo','Deshacer'],
+ ['{x} removido','{x} removed','{x} quitado'],['{x} adicionado','{x} added','{x} añadido'],['Limite de 40 acordes. Remova alguns para adicionar.','The limit is 40 chords. Remove some to add more.','El límite es de 40 acordes. Quita algunos para añadir más.'],
+ ['Campo harmônico','Chords in a key','Campo armónico'],['Adiciona de uma vez os sete acordes do tom escolhido acima.','Adds the seven chords of the key chosen above in one go.','Añade de una vez los siete acordes de la tonalidad elegida arriba.'],
+ ['Modo do tom','Key mode','Modo de la tonalidad'],['Tríades','Triads','Tríadas'],['Com sétima','Sevenths','Con séptima'],['Adicionar os 7 acordes','Add the 7 chords','Añadir los 7 acordes'],['Sete acordes adicionados','Seven chords added','Siete acordes añadidos'],
+ ['maior','major','mayor'],['menor','minor','menor'],['sétima','seventh','séptima'],['sétima maior','major seventh','séptima mayor'],['menor com sétima','minor seventh','menor séptima'],['menor com sétima maior','minor major seventh','menor con séptima mayor'],
+ ['sexta','sixth','sexta'],['menor com sexta','minor sixth','menor sexta'],['diminuto','diminished','disminuido'],['diminuto com sétima','diminished seventh','disminuido séptima'],['meio diminuto','half diminished','semidisminuido'],['aumentado','augmented','aumentado'],
+ ['sétima com quinta aumentada','seventh sharp five','séptima con quinta aumentada'],['segunda suspensa','suspended second','segunda suspendida'],['quarta suspensa','suspended fourth','cuarta suspendida'],['sétima com quarta suspensa','seventh suspended fourth','séptima con cuarta suspendida'],['só a quinta','power chord','quinta'],
+ ['nona adicionada','added ninth','novena añadida'],['menor com nona adicionada','minor added ninth','menor con novena añadida'],['sexta e nona','six nine','sexta y novena'],['sétima e nona','ninth','novena'],['sétima maior e nona','major ninth','novena mayor'],['menor com sétima e nona','minor ninth','menor novena'],
+ ['sétima e nona menor','seventh flat nine','séptima y novena menor'],['sétima e nona aumentada','seventh sharp nine','séptima y novena aumentada'],['menor com sétima e 11ª','minor eleventh','menor con séptima y 11.ª'],['sétima e 11ª aumentada','seventh sharp eleven','séptima y 11.ª aumentada'],['sétima e 13ª','thirteenth','séptima y 13.ª'],
+ // gravações
+ ['Gravação {n}','Recording {n}','Grabación {n}'],['Gravação importada','Imported recording','Grabación importada'],['Nenhuma nota tocada. A gravação foi descartada.','No notes were played. The recording was discarded.','No se tocó ninguna nota. La grabación se descartó.'],
+ ['{x} salva','{x} saved','{x} guardada'],['{x} pronta, mas este navegador não guarda ao fechar','{x} is ready, but this browser will not keep it after closing','{x} está lista, pero este navegador no la conserva al cerrar'],
+ ['Importar','Import','Importar'],['Salvar todas','Save all','Guardar todas'],['Salvar em arquivo','Save to file','Guardar en archivo'],['Baixando {x}','Downloading {x}','Descargando {x}'],
+ ['Nada gravado ainda. Toque em Gravar, toque o que quiser e toque de novo para parar. A gravação aparece aqui para ouvir ou tocar junto com a cascata. Se você tem uma gravação salva em arquivo, toque em Importar.',
+  'Nothing recorded yet. Tap Record, play anything you like and tap again to stop. The recording shows up here to listen to or play along with the falling bars. If you have a recording saved to a file, tap Import.',
+  'Todavía no hay grabaciones. Toca Grabar, interpreta lo que quieras y toca de nuevo para detener. La grabación aparece aquí para escucharla o tocarla con la cascada. Si tienes una grabación guardada en un archivo, toca Importar.'],
+ ['As gravações novas não estão sendo guardadas e somem ao fechar a página. Salve em arquivo para não perder.','New recordings are not being kept and will be gone when you close the page. Save them to a file to keep them.','Las grabaciones nuevas no se están conservando y desaparecen al cerrar la página. Guárdalas en un archivo para no perderlas.'],
+ ['Nome da gravação','Recording name','Nombre de la grabación'],['{t}, 1 nota, {d} às {h}','{t}, 1 note, {d} at {h}','{t}, 1 nota, {d} a las {h}'],['{t}, {n} notas, {d} às {h}','{t}, {n} notes, {d} at {h}','{t}, {n} notas, {d} a las {h}'],
+ ['Apagar gravação','Delete recording','Borrar grabación'],['{x} apagada','{x} deleted','{x} borrada'],
+ ['Estes arquivos não têm gravações do piano','These files have no piano recordings','Estos archivos no tienen grabaciones del piano'],['Este arquivo não tem gravações do piano','This file has no piano recordings','Este archivo no tiene grabaciones del piano'],
+ ['Esta gravação já está na lista','This recording is already in the list','Esta grabación ya está en la lista'],['Estas gravações já estão na lista','These recordings are already in the list','Estas grabaciones ya están en la lista'],
+ ['{x} importada','{x} imported','{x} importada'],['{n} gravações importadas','{n} recordings imported','{n} grabaciones importadas'],['1 já estava na lista.','1 was already in the list.','1 ya estaba en la lista.'],['{n} já estavam na lista.','{n} were already in the list.','{n} ya estaban en la lista.']
+];
+const DIC={en:new Map(TEXTOS.map(x=>[x[0],x[1]])),es:new Map(TEXTOS.map(x=>[x[0],x[2]]))};
+let lang='pt';
+const tr=s=>{const d=DIC[lang];return d&&d.has(s)?d.get(s):s};
+const tf=(s,o)=>tr(s).replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+const detecta=()=>{for(const l of navigator.languages||[navigator.language||'']){const x=l.slice(0,2).toLowerCase();if(IDIOMAS.some(i=>i[0]===x))return x}return'en'};
+/* fora do Brasil, os acordes costumam ser escritos de outro jeito: 7M vira maj7 */
+const SUF={'7M':'maj7','m(7M)':'m(maj7)','6(9)':'6/9','7(9)':'9','7M(9)':'maj9','m7(9)':'m9','m7(11)':'m11','7(13)':'13','m7(♭5)':'m7♭5','7(♯5)':'7♯5','7(♭9)':'7♭9','7(♯9)':'7♯9','7(♯11)':'7♯11'};
+const sufixo=q=>lang==='pt'?q:SUF[q]||q;
+const cifraTela=n=>{if(lang==='pt')return n;const m=/^([A-G][♯♭𝄪𝄫]?)(.*?)(\/[A-G][♯♭𝄪𝄫]?)?$/u.exec(n);return m?m[1]+sufixo(m[2])+(m[3]||''):n};
+
 /* ───────── utilidades ───────── */
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mod=(a,n)=>((a%n)+n)%n;
@@ -232,9 +340,10 @@ function h(t,p,...c){
   const e=document.createElement(t);
   for(const k in p||{}){const v=p[k];
     if(k==='class')e.className=v;else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
-    else if(k==='html')e.innerHTML=v;else if(k.slice(0,5)==='aria-'&&v!=null)e.setAttribute(k,String(v));else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}
-  c.flat(9).forEach(x=>{if(x!=null&&x!==false)e.append(x)});return e}
+    else if(k==='html')e.innerHTML=v;else if((k==='aria-label'||k==='title'||k==='label')&&v){if(k==='aria-label')e._ta=v;e.setAttribute(k,tr(v))}else if(k.slice(0,5)==='aria-'&&v!=null)e.setAttribute(k,String(v));else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}
+  c.flat(9).forEach(x=>{if(x!=null&&x!==false)e.append(typeof x==='string'?tr(x):x)});return e}
 const IC={
+  globo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   baixar:'<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>',importar:'<path d="M12 15V4M7 8.500l5-5 5 5M5 20h14"/>',
   met:'<path d="M9 3h6l4 18H5z"/><path d="M12 16l6-10"/><path d="M6.4 16h11.2"/>',
   esc:'<path d="M3 20h4v-4h4v-4h4V8h4V4"/>',lista:'<path d="M4 6h11M4 12h11M4 18h7"/><path class="f" d="M17 11l5 3.5-5 3.5z"/>',
@@ -251,7 +360,7 @@ const IC={
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
 /* ───────── teoria ───────── */
-const CIF=['C','D','E','F','G','A','B'],SOL=['Dó','Ré','Mi','Fá','Sol','Lá','Si'],LPC=[0,2,4,5,7,9,11];
+const CIF=['C','D','E','F','G','A','B'],SOL=[...NOTAS.pt],LPC=[0,2,4,5,7,9,11];
 const ACC={'-2':'𝄫','-1':'♭',0:'',1:'♯',2:'𝄪'};
 const pcOf=s=>mod(LPC[s.l]+s.a,12),cif=s=>CIF[s.l]+ACC[s.a],sol=s=>SOL[s.l]+ACC[s.a];
 const ENH=Array.from({length:12},(_,pc)=>{const o=[];for(let a=-2;a<=2;a++)for(let l=0;l<7;l++)if(mod(LPC[l]+a,12)===pc)o.push({l,a});return o});
@@ -311,8 +420,10 @@ const S={mode:'single',sus:'hold',oct:0,lock:true,names:true,ciph:false,acc:'s',
   esc:{r:N(0),id:'maior',oct:1,dir:'both',div:1,mark:false},left:[null,null],wait:true,loop:false,n:0};
 let GR=[];
 try{Object.assign(S,JSON.parse(localStorage.getItem('piano.ajustes')||'{}'));GR=JSON.parse(localStorage.getItem('piano.gravacoes')||'[]')}catch(e){}
+try{if(!localStorage.getItem('piano.ajustes'))S.novo=true}catch(e){S.novo=true}
 if(!SC[S.esc.id])S.esc.id='maior';S.chords=S.chords.filter(c=>QF[c.q]);
-let sv=0;const salva=()=>{clearTimeout(sv);sv=setTimeout(()=>{S.left=rows.map(r=>r.left);try{localStorage.setItem('piano.ajustes',JSON.stringify(S))}catch(e){}},300)};
+let sv=0;const salvaJa=()=>{clearTimeout(sv);sv=0;S.left=rows.map(r=>r.left);try{localStorage.setItem('piano.ajustes',JSON.stringify(S))}catch(e){}};
+const salva=()=>{clearTimeout(sv);sv=setTimeout(salvaJa,300)};
 let guardou=true;const salvaGr=()=>{try{localStorage.setItem('piano.gravacoes',JSON.stringify(GR));guardou=true}catch(e){guardou=false}};
 
 /* ───────── som ───────── */
@@ -434,7 +545,7 @@ const main=$('#main'),rows=[0,1].map(i=>{
   r.cv=h('canvas');r.cx=r.cv.getContext('2d');r.lane=h('div',{class:'lane'},r.cv);
   r.mc=h('canvas');r.mini=h('div',{class:'mini',role:'slider',tabindex:0,'aria-label':'Região do teclado','aria-valuemin':1,'aria-valuemax':NW,'aria-valuenow':1},r.mc);
   r.octT=h('span');
-  r.trava=i?null:h('button',{onclick:()=>{S.lock=!S.lock;navTxt();salva();aviso(S.lock?'Travado: escorregar o dedo toca as notas do caminho':'Solto: escorregar o dedo arrasta o teclado')}});
+  r.trava=i?null:h('button',{onclick:()=>{S.lock=!S.lock;navTxt();salva();aviso(tr(S.lock?'Travado: escorregar o dedo toca as notas do caminho':'Solto: escorregar o dedo arrasta o teclado'))}});
   r.nav=h('div',{class:'nav'},r.trava,
     h('button',{'aria-label':'Uma oitava mais grave',html:ic('esq'),onclick:()=>vai(r,r.left-7,true)}),r.mini,
     h('button',{'aria-label':'Uma oitava mais aguda',html:ic('dir'),onclick:()=>vai(r,r.left+7,true)}),
@@ -458,10 +569,10 @@ function oitavas(o){
   o=clamp(o,1,8);if(P.on&&P.oct)P.oct=o;else S.oct=o;
   const meio=rows.map(r=>r.left+r.vis/2);layout();
   rows.forEach((r,i)=>{const l=meio[i]-r.vis/2;vai(r,o>=8?0:2+7*Math.round((l-2)/7))});salva()}
-const octTxt=o=>o>=8?'88 teclas':o===1?'1 oitava':o+' oitavas';
+const octTxt=o=>o>=8?tr('88 teclas'):o===1?tr('1 oitava'):tf('{n} oitavas',{n:o});
 function navTxt(){
-  const t=rows[0].trava;t.innerHTML=ic(S.lock?'trava':'solta')+`<span class="t1n">${S.lock?'Travado':'Solto'}</span>`;
-  t.setAttribute('aria-pressed',S.lock);t.setAttribute('aria-label','Travar visualização');rows[0].octT.textContent=octTxt(oct())}
+  const t=rows[0].trava;t.innerHTML=ic(S.lock?'trava':'solta')+`<span class="t1n">${tr(S.lock?'Travado':'Solto')}</span>`;
+  t.setAttribute('aria-pressed',S.lock);t.setAttribute('aria-label',tr('Travar visualização'));rows[0].octT.textContent=octTxt(oct())}
 
 let dpr=1;
 function layout(){
@@ -588,6 +699,7 @@ function soltaTudo(){dedos.forEach(p=>solta(p.h));dedos.clear();rows.forEach(r=>
 const T1='KeyZ KeyS KeyX KeyD KeyC KeyV KeyG KeyB KeyH KeyN KeyJ KeyM Comma KeyL Period'.split(' '),T2='KeyQ Digit2 KeyW Digit3 KeyE KeyR Digit5 KeyT Digit6 KeyY Digit7 KeyU KeyI Digit9 KeyO Digit0 KeyP'.split(' ');
 const tecl=new Map(),doBase=r=>{let i=Math.ceil(r.left-.01);while(WH[i]%12!==0&&i<NW-1)i++;return WH[i]};
 addEventListener('keydown',e=>{
+  if($('#idioma'))return;
   if(e.key==='Escape'&&folha){fecha();return}
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName))return;
   if(e.code==='Space'&&P.on&&e.target.tagName!=='BUTTON'){e.preventDefault();P.playing?P.pausa():P.toca();return}
@@ -597,7 +709,7 @@ addEventListener('keyup',e=>{const x=tecl.get(e.code);if(x){tecl.delete(e.code);
 
 /* ───────── modo de acordes ───────── */
 let editando=false,sel=-1;const dPad=new Map();
-const nomeS=s=>S.names||!S.ciph?sol(s):cif(s);
+const nomeS=s=>S.names||(!S.ciph&&lang!=='en')?sol(s):cif(s);
 function garanteVisivel(r,ns){
   const a=Math.min(...ns.map(n=>Math.floor(KEYS[n].x+.2))),z=Math.max(...ns.map(n=>Math.ceil(KEYS[n].x+KEYS[n].w-.2)));
   if(a>=r.left-.05&&z<=r.left+r.vis+.05)return;
@@ -611,13 +723,13 @@ function desPads(){
   pads.innerHTML='';
   const seg=h('div',{class:'seg',role:'radiogroup','aria-label':'Jeito de tocar o acorde'},[['Junto',false],['Arpejo',true]].map(([t,v])=>h('button',{role:'radio','aria-checked':S.arp===v,onclick:()=>{S.arp=v;salva();desPads()}},t)));
   if(!P.on)pads.append(h('div',{class:'cab'},
-    h('button',{class:'tb',onclick:()=>{sel=-1;editando=false;desPads();abre('acorde')},html:ic('mais')+'<span>Adicionar acorde</span>'}),
-    S.chords.length?h('button',{class:'tb','aria-pressed':editando,onclick:()=>{editando=!editando;sel=-1;if(folha==='acorde')fecha();desPads();if(editando)aviso('Toque em um acorde para mudar, mover ou remover')}},editando?'Pronto':'Editar'):null,
+    h('button',{class:'tb',onclick:()=>{sel=-1;editando=false;desPads();abre('acorde')},html:ic('mais')+`<span>${tr('Adicionar acorde')}</span>`}),
+    S.chords.length?h('button',{class:'tb','aria-pressed':editando,onclick:()=>{editando=!editando;sel=-1;if(folha==='acorde')fecha();desPads();if(editando)aviso(tr('Toque em um acorde para mudar, mover ou remover'))}},editando?'Pronto':'Editar'):null,
     h('span',{class:'sp'}),seg));
   const g=h('div',{class:'grade'+(editando?' editar':'')});
   if(!S.chords.length)g.append(h('p',{class:'vazio'},'Nenhum acorde ainda. Adicione os acordes que você quer usar e toque neles na ordem que quiser.'));
   S.chords.forEach((c,i)=>{
-    const a=acorde(c),b=h('button',{class:'pad'+(sel===i?' sel':''),'aria-label':a.nome},h('b',{},a.nome),h('small',{},a.v.map(x=>nomeS(x.s)).join(' ')));b._n=a.nome;
+    const a=acorde(c),b=h('button',{class:'pad'+(sel===i?' sel':''),'aria-label':cifraTela(a.nome)},h('b',{},cifraTela(a.nome)),h('small',{},a.v.map(x=>nomeS(x.s)).join(' ')));b._n=a.nome;
     const ini=id=>{if(editando){sel=i;abre('acorde');desPads();return}A.acorda();dPad.set(id,{b,x:tocaAcorde(c)});b.classList.add('on')};
     const fim=id=>{const d=dPad.get(id);if(!d)return;dPad.delete(id);A.acorda();
       const f=now();d.x.forEach(x=>solta(x,x.t>f?x.t+.12:0));if(![...dPad.values()].some(q=>q.b===b))b.classList.remove('on')};
@@ -630,7 +742,7 @@ function desPads(){
 function gradePads(){
   const g=$('.grade',pads);if(!g)return;const n=S.chords.length,w=g.clientWidth-12,H=g.clientHeight-11;if(!n||w<1)return;
   let m=0,best=1;for(let c=1;c<=n;c++){const l=Math.ceil(n/c),q=Math.min((w-6*(c-1))/c/1.7,(H-6*(l-1))/l);if(q>m+.5){m=q;best=c}}
-  const l=Math.ceil(n/best),lw=(w-6*(best-1))/best,lh=(H-6*(l-1))/l,mx=Math.max(...S.chords.map(c=>larg(acorde(c).nome)));
+  const l=Math.ceil(n/best),lw=(w-6*(best-1))/best,lh=(H-6*(l-1))/l,mx=Math.max(...S.chords.map(c=>larg(cifraTela(acorde(c).nome))));
   g.style.gridTemplateColumns=`repeat(${best},minmax(0,1fr))`;g.style.gridTemplateRows=`repeat(${l},minmax(0,1fr))`;
   g.style.setProperty('--pf',clamp(Math.min((lw-10)/mx,lh*(lh<46?.6:.44)),11,44)+'px');
   $$('.pad small',g).forEach(e=>e.hidden=lh<46||lw<56)}
@@ -656,15 +768,15 @@ function grava(){
   A.acorda();
   if(!R.on){R.on=true;R.ev=[];R.t=now();R.met=M.on?{bpm:S.bpm,beats:S.beats}:null;R.modo=S.mode;recTxt();acende();return}
   R.on=false;recTxt();const f=now(),ev=R.ev;ev.forEach(e=>{if(!e.d)e.d=Math.max(.05,f-e.t)});
-  if(!ev.length){aviso('Nenhuma nota tocada. A gravação foi descartada.');return}
+  if(!ev.length){aviso(tr('Nenhuma nota tocada. A gravação foi descartada.'));return}
   const t1=Math.min(...ev.map(e=>e.t));let t0=t1;
   if(R.met&&M.on){const c=60/R.met.bpm*R.met.beats;t0=M.anc+Math.floor((t1+.12-M.anc)/c)*c}else R.met=null;
   const m3=v=>Math.round(v*1000)/1000;S.n++;
-  const g={id:Date.now(),nome:'Gravação '+S.n,data:Date.now(),mode:R.modo,oct:S.oct,left:rows.map(r=>Math.round(r.left)),sus:S.sus,met:R.met,
+  const g={id:Date.now(),nome:tf('Gravação {n}',{n:S.n}),data:Date.now(),mode:R.modo,oct:S.oct,left:rows.map(r=>Math.round(r.left)),sus:S.sus,met:R.met,
     notas:ev.map(e=>({n:e.n,t:m3(Math.max(0,e.t-t0)),d:m3(e.d),r:e.r,c:e.c})).sort((a,b)=>a.t-b.t||a.n-b.n)};
   GR.unshift(g);salvaGr();salva();if(folha==='gravacoes')abre('gravacoes');
-  aviso(guardou?`${g.nome} salva`:`${g.nome} pronta, mas este navegador não guarda ao fechar`,[['Ouvir',()=>P.abre(doGrav(g),'ouvir')],['Eu toco',()=>P.abre(doGrav(g),'tocar')]])}
-function recTxt(){const b=$('#bRec');b.setAttribute('aria-pressed',R.on);b.setAttribute('aria-label',R.on?'Parar gravação':'Gravar');b.lastElementChild.textContent=R.on?tempo(now()-R.t):'Gravar';b.lastElementChild.classList.toggle('t1',!R.on)}
+  aviso(tf(guardou?'{x} salva':'{x} pronta, mas este navegador não guarda ao fechar',{x:g.nome}),[['Ouvir',()=>P.abre(doGrav(g),'ouvir')],['Eu toco',()=>P.abre(doGrav(g),'tocar')]])}
+function recTxt(){const b=$('#bRec');b.setAttribute('aria-pressed',R.on);b.setAttribute('aria-label',tr(R.on?'Parar gravação':'Gravar'));b.lastElementChild.textContent=R.on?tempo(now()-R.t):tr('Gravar');b.lastElementChild.classList.toggle('t1',!R.on)}
 const tempo=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const doGrav=g=>({titulo:g.nome,notas:g.notas.map(x=>({...x})),bpm:g.met&&g.met.bpm,beats:g.met&&g.met.beats,sus:g.sus,mode:g.mode,oct:g.oct,left:g.left,de:'gravacoes'});
 
@@ -675,7 +787,7 @@ async function baixa(gs){
   const f=new File([JSON.stringify({formato:'piano-gravacoes',versao:1,gravacoes:gs})],nome,{type:'application/json'});
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(ios&&navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
-  const u=URL.createObjectURL(f),a=h('a',{href:u,download:nome});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);aviso('Baixando '+nome)}
+  const u=URL.createObjectURL(f),a=h('a',{href:u,download:nome});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);aviso(tf('Baixando {x}',{x:nome}))}
 /* lê um arquivo salvo e aproveita só o que for válido */
 function leGravacoes(txt){
   let d;try{d=JSON.parse(txt.replace(/^\ufeff/,''))}catch(e){return[]}
@@ -687,21 +799,22 @@ function leGravacoes(txt){
       const y={n:x.n,t:m3(x.t),d:m3(Math.max(.05,x.d)),r:x.r===1?1:0};if(typeof x.c==='string'&&x.c)y.c=x.c.slice(0,24);notas.push(y)}
     if(!notas.length)continue;notas.sort((a,b)=>a.t-b.t||a.n-b.n);
     const mt=g.met&&num(g.met.bpm,30,260)?{bpm:num(g.met.bpm,30,260),beats:Math.round(num(g.met.beats,1,7,4))}:null,lf=Array.isArray(g.left)?g.left:[];
-    o.push({id:Number.isSafeInteger(g.id)&&g.id>0?g.id:0,nome:(typeof g.nome==='string'?g.nome.trim().slice(0,60):'')||'Gravação importada',data:num(g.data,0,4e12,Date.now()),
+    o.push({id:Number.isSafeInteger(g.id)&&g.id>0?g.id:0,nome:(typeof g.nome==='string'?g.nome.trim().slice(0,60):'')||tr('Gravação importada'),data:num(g.data,0,4e12,Date.now()),
       mode:['single','dual','chord'].includes(g.mode)?g.mode:'single',oct:Math.round(num(g.oct,1,8,2)),left:[num(lf[0],0,NW,23),num(lf[1],0,NW,9)],sus:Object.keys(SUS).includes(g.sus)?g.sus:'hold',met:mt,notas})}
   return o}
 /* junta à lista só o que ainda não está nela */
 async function importa(fs){
   const lidas=[];for(const f of fs)try{lidas.push(...leGravacoes(await f.text()))}catch(e){}
-  if(!fs.length)return;if(!lidas.length){aviso(fs.length>1?'Estes arquivos não têm gravações do piano':'Este arquivo não tem gravações do piano');return}
+  if(!fs.length)return;if(!lidas.length){aviso(tr(fs.length>1?'Estes arquivos não têm gravações do piano':'Este arquivo não tem gravações do piano'));return}
   const cara=g=>JSON.stringify(g.notas.map(x=>[x.n,x.t,x.d,x.r,x.c||0])),tem=new Set(GR.map(cara)),ids=new Set(GR.map(g=>g.id)),novas=[];let livre=Date.now();
   for(const g of lidas){const c=cara(g);if(tem.has(c))continue;tem.add(c);if(!g.id||ids.has(g.id)){while(ids.has(livre))livre++;g.id=livre}ids.add(g.id);novas.push(g)}
   const rep=lidas.length-novas.length;
-  if(novas.length){GR.push(...novas);GR.sort((a,b)=>b.id-a.id);novas.forEach(g=>{const m=/^Gravação (\d+)$/.exec(g.nome);if(m)S.n=Math.max(S.n,+m[1])});salvaGr();abre('gravacoes')}
-  aviso(!novas.length?(rep===1?'Esta gravação já está na lista':'Estas gravações já estão na lista'):(novas.length===1?novas[0].nome+' importada':novas.length+' gravações importadas')+(rep?`. ${rep} já ${rep===1?'estava':'estavam'} na lista.`:''))}
+  if(novas.length){GR.push(...novas);GR.sort((a,b)=>b.id-a.id);novas.forEach(g=>{const m=/^(?:Gravação|Recording|Grabación) (\d+)$/.exec(g.nome);if(m)S.n=Math.max(S.n,+m[1])});salvaGr();abre('gravacoes')}
+  aviso(!novas.length?tr(rep===1?'Esta gravação já está na lista':'Estas gravações já estão na lista'):(novas.length===1?tf('{x} importada',{x:novas[0].nome}):tf('{n} gravações importadas',{n:novas.length}))+(rep?'. '+tf(rep===1?'1 já estava na lista.':'{n} já estavam na lista.',{n:rep}):''))}
 
 /* ───────── escalas ───────── */
-const nomeEsc=()=>{const s=SC[S.esc.id];return nomeS(S.esc.r)+' '+s.nome.replace(/ \(.*/,'').replace(/^./,c=>c.toLowerCase())};
+const nomeEsc=()=>{const s=SC[S.esc.id];const n=tr(s.nome).replace(/ \(.*/,'');
+  return nomeS(S.esc.r)+' '+(lang==='en'&&/^(Ion|Dor|Phr|Lyd|Mix|Aeo|Loc|Sup|Hun|Nea|Hir|In )/.test(n)?n:n.replace(/^./,c=>c.toLowerCase()))};
 function musicaEscala(){
   const e=S.esc,sc=SC[e.id],pc=pcOf(e.r),v=WH[clamp(Math.ceil(rows[0].left-.01),0,NW-1)];
   let b=v+mod(pc-v,12);while(b+12*e.oct>108)b-=12;
@@ -764,12 +877,12 @@ const P={on:false,playing:false,mode:'tocar',m:{notas:[]},at:0,speed:1,oct:0,b:{
   limpa(){P.prox.forEach(e=>e.classList.remove('nx'));P.prox=new Set();P.tiraRes()},
   tiraRes(){$$('.res').forEach(e=>e.remove())},
   resultado(){
-    if(P.mode!=='tocar')return;const N=P.m.notas,ok=N.filter(x=>x.st==='ok').length,e=P.erros,tx=n=>n===0?'Nenhum toque errado.':n===1?'1 toque errado.':n+' toques errados.';
-    rows[0].lane.append(h('div',{class:'res'},h('b',{},S.wait?'Você chegou ao fim':`${ok} de ${N.length} notas certas`),h('span',{},tx(e)),
+    if(P.mode!=='tocar')return;const N=P.m.notas,ok=N.filter(x=>x.st==='ok').length,e=P.erros,tx=n=>n===0?tr('Nenhum toque errado.'):n===1?tr('1 toque errado.'):tf('{n} toques errados.',{n});
+    rows[0].lane.append(h('div',{class:'res'},h('b',{},S.wait?'Você chegou ao fim':tf('{a} de {b} notas certas',{a:ok,b:N.length})),h('span',{},tx(e)),
       h('div',{},h('button',{class:'bt p',onclick:()=>{P.reinicia();P.toca()}},'Tocar de novo'),h('button',{class:'bt',onclick:()=>{P.modo('ouvir');P.reinicia();P.toca()}},'Ouvir'))))},
   modo(m){const era=P.playing;P.para();P.mode=m;P.vaiPara(P.at>=P.m.fim?-P.m.entrada:P.at);if(era)P.toca();P.txt()},
   txt(){
-    $('#player .tit').textContent=P.m.titulo||'';const b=$('#bPlay');b.innerHTML=ic(P.playing?'pausa':'play');b.setAttribute('aria-label',P.playing?'Pausar':'Continuar');
+    $('#player .tit').textContent=P.m.titulo||'';const b=$('#bPlay');b.innerHTML=ic(P.playing?'pausa':'play');b.setAttribute('aria-label',tr(P.playing?'Pausar':'Continuar'));
     $$('[data-p]').forEach(e=>e.setAttribute('aria-checked',e.dataset.p===P.mode));$('#player .vel span').textContent=Math.round(P.speed*100)+'%';
     const w=$('#bEspera');w.setAttribute('aria-pressed',S.wait);w.hidden=P.mode!=='tocar';$('#bLoop').setAttribute('aria-pressed',S.loop)}
 };
@@ -799,7 +912,7 @@ function desMusica(r,c,w,H,t){
       const g=x.s||simples(x.n%12,S.acc==='f'),ls=[S.names&&sol(g),S.ciph&&cif(g)].filter(Boolean),fs=Math.min(14,...ls.map(l=>(bw-3)/larg(l)));
       if(fs>=7&&hh>=fs+4){c.font=`650 ${fs}px Acid,${FN}`;c.fillStyle=x.st==='erro'||x.st==='pulou'?'#e9f1ec':'#17130a';c.textBaseline='alphabetic';
         const q=hh>=fs*2.2+4?ls:ls.slice(0,1),yb=Math.min(y1,Math.max(H,y0+fs*1.1*q.length+4))-5;q.forEach((l,i)=>{const y=yb-(q.length-1-i)*fs*1.08;if(y-fs>y0-2)c.fillText(l,bx+bw/2,y)})}}
-    if(x.c&&!(ua===x.c&&Math.abs(x.t-ut)<.3)){ua=x.c;ut=x.t;if(s<x.t+x.d)nomes.push([x.c,bx+bw+6,Math.min(y1,H)-Math.min(hh,18)/2])}}
+    if(x.c&&!(ua===x.c&&Math.abs(x.t-ut)<.3)){ua=x.c;ut=x.t;if(s<x.t+x.d)nomes.push([cifraTela(x.c),bx+bw+6,Math.min(y1,H)-Math.min(hh,18)/2])}}
   c.textAlign='left';c.textBaseline='middle';c.font=`650 16px Acid,${FN}`;c.lineJoin='round';c.lineWidth=5;c.strokeStyle='#0a1814';c.fillStyle='#f6f1e6';
   nomes.forEach(([n,x,y])=>{x=clamp(x,4,w-60);c.strokeText(n,x,y);c.fillText(n,x,y)})}
 function desRastro(r,c,H,t){
@@ -847,7 +960,7 @@ const alterna=id=>folha===id?fecha():abre(id);
 function expande(){[['#bAju','ajustes'],['#bMetP','metro'],['#bEsc','escalas'],['#bGrs','gravacoes']].forEach(([b,i])=>$(b).setAttribute('aria-expanded',folha===i))}
 const SUS={short:['Nota curta','A nota para logo, mesmo com o dedo na tecla.'],hold:['Ao segurar','A nota dura enquanto você estiver apertando.'],pedal:['Pedal','A nota continua soando depois que você solta.']};
 function defSus(v){S.sus=v;if(v!=='pedal')A.levantaPedal();susTxt();salva()}
-function susTxt(){$('#bSus').lastElementChild.textContent=SUS[S.sus][0]}
+function susTxt(){$('#bSus').lastElementChild.textContent=tr(SUS[S.sus][0])}
 const DAC={s:'Só sustenidos nas teclas pretas.',f:'Só bemóis nas teclas pretas.',b:'Sustenido em cima e bemol embaixo na mesma tecla. Fá♭ aparece no Mi, na altura dos bemóis.',all:'Dobrado sustenido, sustenido, bemol e dobrado bemol, cada um na sua altura.'};
 
 const PAINEL={
@@ -857,12 +970,13 @@ const PAINEL={
     c.append(h('h3',{},'O que aparece nas teclas'),
       chave('Nomes','Dó, Ré, Mi',S.names,v=>{S.names=v;re();desPads()}),chave('Cifras','C, D, E',S.ciph,v=>{S.ciph=v;re();desPads()}),
       h('p',{class:'d',style:'margin:0 0 10px'},'Com os dois desligados, as teclas ficam sem nada escrito.'),
-      seg('Acidentes',[['♯','s'],['♭','f'],['♯ e ♭','b'],['Todos','all']],S.acc,v=>{S.acc=v;dac.textContent=DAC[v];re()}),dac,
+      seg('Acidentes',[['♯','s'],['♭','f'],['♯ e ♭','b'],['Todos','all']],S.acc,v=>{S.acc=v;dac.textContent=tr(DAC[v]);re()}),dac,
       h('h3',{},'Teclado'),h('div',{class:'lin'},'Tamanho',oc),
       chave('Travar visualização','Travado, escorregar o dedo toca as notas do caminho. Solto, arrasta o teclado.',S.lock,v=>{S.lock=v;navTxt()}),
-      h('h3',{},'Sustain'),seg('Sustain',Object.entries(SUS).map(([k,v])=>[v[0],k]),S.sus,v=>{defSus(v);ds.textContent=SUS[v][1]}),ds,
+      h('h3',{},'Sustain'),seg('Sustain',Object.entries(SUS).map(([k,v])=>[v[0],k]),S.sus,v=>{defSus(v);ds.textContent=tr(SUS[v][1])}),ds,
       h('h3',{},'Som'),seg('Som',[['Piano','piano'],['Elétrico','epiano'],['Órgão','organ']],S.timbre,v=>{S.timbre=v;A.acorda();const x=A.toca(60,.7,0,'hold');A.larga(x,A.em(now()+.6),'hold')}),
-      h('div',{class:'lin'},'Volume',h('input',{type:'range',class:'fx',min:0,max:1,step:.01,value:S.vol,'aria-label':'Volume',oninput:e=>{S.vol=+e.target.value;A.vol();salva()}})))},
+      h('div',{class:'lin'},'Volume',h('input',{type:'range',class:'fx',min:0,max:1,step:.01,value:S.vol,'aria-label':'Volume',oninput:e=>{S.vol=+e.target.value;A.vol();salva()}})),
+      h('h3',{},'Idioma'),seg('Idioma',IDIOMAS.map(([l,n])=>[n,l]),lang,v=>{S.lang=v;traduz(v)}))},
   metro(c,pe){
     let tq=[];const vb=h('div',{class:'pts',id:'vbat',style:'justify-content:center;gap:10px;height:14px;margin:14px 0 2px'}),bolas=()=>vb.replaceChildren(...Array.from({length:S.beats},()=>h('i',{style:'width:13px;height:13px'})));bolas();
     c.append(h('div',{class:'bpm'},h('button',{'aria-label':'Mais lento',html:ic('menos'),onclick:()=>ritmo(S.bpm-1)}),h('b',{id:'nbpm'},S.bpm),h('button',{'aria-label':'Mais rápido',html:ic('mais'),onclick:()=>ritmo(S.bpm+1)})),
@@ -885,37 +999,37 @@ const PAINEL={
     pe.append(h('button',{class:'bt',onclick:()=>P.abre(musicaEscala(),'ouvir')},'Ouvir'),h('button',{class:'bt p',onclick:()=>P.abre(musicaEscala(),'tocar')},'Eu toco'));v()},
   gravacoes(c,pe){
     const esc=h('input',{type:'file',hidden:true,multiple:true,accept:'application/json,.json,text/plain,application/octet-stream',onchange:e=>importa([...e.target.files])});
-    c.append(esc);pe.append(h('button',{class:'bt',html:ic('importar')+'<span>Importar</span>',onclick:()=>esc.click()}),
-      GR.length?h('button',{class:'bt',html:ic('baixar')+'<span>Salvar todas</span>',onclick:()=>baixa(GR)}):'');
+    c.append(esc);pe.append(h('button',{class:'bt',html:ic('importar')+`<span>${tr('Importar')}</span>`,onclick:()=>esc.click()}),
+      GR.length?h('button',{class:'bt',html:ic('baixar')+`<span>${tr('Salvar todas')}</span>`,onclick:()=>baixa(GR)}):'');
     if(!GR.length){c.append(h('p',{class:'d'},'Nada gravado ainda. Toque em Gravar, toque o que quiser e toque de novo para parar. A gravação aparece aqui para ouvir ou tocar junto com a cascata. Se você tem uma gravação salva em arquivo, toque em Importar.'));return}
     if(!guardou)c.append(h('p',{class:'d'},'As gravações novas não estão sendo guardadas e somem ao fechar a página. Salve em arquivo para não perder.'));
     GR.forEach((g,i)=>{const f=Math.max(...g.notas.map(x=>x.t+x.d)),d=new Date(g.data);
       c.append(h('div',{class:'gr'},h('input',{value:g.nome,'aria-label':'Nome da gravação',maxlength:60,onchange:e=>{g.nome=e.target.value.trim()||g.nome;e.target.value=g.nome;salvaGr()},onkeydown:e=>{if(e.key==='Enter')e.target.blur()}}),
-        h('small',{},`${tempo(Math.max(1,Math.round(f)))}, ${g.notas.length} ${g.notas.length===1?'nota':'notas'}, ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} às ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`),
+        h('small',{},tf(g.notas.length===1?'{t}, 1 nota, {d} às {h}':'{t}, {n} notas, {d} às {h}',{t:tempo(Math.max(1,Math.round(f))),n:g.notas.length,d:d.toLocaleDateString(local(),{day:'2-digit',month:'2-digit'}),h:d.toLocaleTimeString(local(),{hour:'2-digit',minute:'2-digit'})})),
         h('div',{},h('button',{class:'bt',onclick:()=>P.abre(doGrav(g),'ouvir')},'Ouvir'),h('button',{class:'bt p',onclick:()=>P.abre(doGrav(g),'tocar')},'Eu toco'),
           h('button',{class:'bt m','aria-label':'Salvar em arquivo',html:ic('baixar'),onclick:()=>baixa([g])}),
-          h('button',{class:'bt m','aria-label':'Apagar '+g.nome,html:ic('lixo'),onclick:()=>{GR.splice(i,1);salvaGr();abre('gravacoes');aviso(g.nome+' apagada',[['Desfazer',()=>{GR.splice(i,0,g);salvaGr();if(folha==='gravacoes')abre('gravacoes')}]])}}))))})},
+          h('button',{class:'bt m','aria-label':'Apagar gravação',html:ic('lixo'),onclick:()=>{GR.splice(i,1);salvaGr();abre('gravacoes');aviso(tf('{x} apagada',{x:g.nome}),[['Desfazer',()=>{GR.splice(i,0,g);salvaGr();if(folha==='gravacoes')abre('gravacoes')}]])}}))))})},
   acorde(c,pe){
     const muda=sel>=0;ed=muda?{...S.chords[sel]}:{r:N(0),q:'',inv:0,oct:0,...(ed||{})};const a0=ed;
     const vz=h('div',{class:'vis'}),iv=h('div'),aplica=()=>{if(muda){S.chords[sel]={...a0};salva();desPads()}};
-    const v=()=>{const n=QF[a0.q].f.length;if((a0.inv||0)>=n)a0.inv=0;const a=acorde(a0);vz.replaceChildren(h('b',{},a.nome),h('div',{class:'ns'},a.v.map(x=>h('span',{},nomeS(x.s)))));
+    const v=()=>{const n=QF[a0.q].f.length;if((a0.inv||0)>=n)a0.inv=0;const a=acorde(a0);vz.replaceChildren(h('b',{},cifraTela(a.nome)),h('div',{class:'ns'},a.v.map(x=>h('span',{},nomeS(x.s)))));
       iv.replaceChildren(seg('Inversão',['Raiz','1ª','2ª','3ª'].slice(0,Math.min(n,4)).map((t,i)=>[t,i]),a0.inv||0,x=>{a0.inv=x;v();aplica()}))};
-    const q=h('div',{class:'qual',role:'radiogroup','aria-label':'Tipo'},QUA.map(x=>{const b=h('button',{role:'radio','aria-checked':x[0]===a0.q,'aria-label':x[1],title:x[1],onclick:()=>{a0.q=x[0];$$('button',q).forEach(y=>y.setAttribute('aria-checked',y===b));v();aplica()}},x[0]||'maior');return b}));
+    const q=h('div',{class:'qual',role:'radiogroup','aria-label':'Tipo'},QUA.map(x=>{const b=h('button',{role:'radio','aria-checked':x[0]===a0.q,'aria-label':x[1],title:x[1],onclick:()=>{a0.q=x[0];$$('button',q).forEach(y=>y.setAttribute('aria-checked',y===b));v();aplica()}},sufixo(x[0])||'maior');return b}));
     const ouve=()=>{A.acorda();const n=acorde(a0).v.map(x=>x.n);if(!P.on)garanteVisivel(rows[0],n);const x=tocaAcorde(a0,true);setTimeout(()=>x.forEach(y=>solta(y)),900)};
     c.append(raizes(a0.r,s=>{a0.r=s;v();aplica()},cif),h('div',{style:'height:10px'}),q,vz,h('h3',{},'Posição'),iv,
       h('div',{class:'lin',style:'margin-top:8px'},'Oitava',passo(()=>(a0.oct||0)+3,()=>{a0.oct=clamp((a0.oct||0)-1,-2,3);v();aplica()},()=>{a0.oct=clamp((a0.oct||0)+1,-2,3);v();aplica()})));
     if(muda){
       const mv=d=>{const j=sel+d;if(j<0||j>=S.chords.length)return;const x=S.chords.splice(sel,1)[0];S.chords.splice(j,0,x);sel=j;salva();desPads()};
       pe.append(h('button',{class:'bt m','aria-label':'Mover para a esquerda',html:ic('esq'),onclick:()=>mv(-1)}),h('button',{class:'bt m','aria-label':'Mover para a direita',html:ic('dir'),onclick:()=>mv(1)}),h('button',{class:'bt',onclick:ouve},'Ouvir'),
-        h('button',{class:'bt',onclick:()=>{const i=sel,x=S.chords.splice(i,1)[0];sel=-1;fecha();salva();desPads();aviso(acorde(x).nome+' removido',[['Desfazer',()=>{S.chords.splice(i,0,x);salva();desPads()}]])}},'Remover'))
+        h('button',{class:'bt',onclick:()=>{const i=sel,x=S.chords.splice(i,1)[0];sel=-1;fecha();salva();desPads();aviso(tf('{x} removido',{x:cifraTela(acorde(x).nome)}),[['Desfazer',()=>{S.chords.splice(i,0,x);salva();desPads()}]])}},'Remover'))
     }else{
       let md='maior',tt=4;
       c.append(h('h3',{},'Campo harmônico'),h('p',{class:'d',style:'margin:0 0 8px'},'Adiciona de uma vez os sete acordes do tom escolhido acima.'),
         seg('Modo do tom',[['Maior','maior'],['Menor','menor']],md,x=>md=x),h('div',{style:'height:6px'}),seg('Tamanho',[['Tríades',3],['Com sétima',4]],tt,x=>tt=x),
         h('button',{class:'bt',style:'width:100%;margin-top:8px',onclick:()=>{const qs={maior:{3:['','m','m','','','m','°'],4:['7M','m7','m7','7M','7','m7','m7(♭5)']},menor:{3:['m','°','','m','m','',''],4:['m7','m7(♭5)','7M','m7','m7','7M','7']}}[md][tt];
-          const novos=SC[md].u.map((t,i)=>({r:grafia(a0.r,t),q:qs[i],inv:0,oct:0}));if(S.chords.length+7>40){aviso('Limite de 40 acordes. Remova alguns para adicionar.');return}
-          S.chords.push(...novos);salva();desPads();aviso('Sete acordes adicionados',[['Desfazer',()=>{S.chords=S.chords.filter(x=>!novos.includes(x));salva();desPads()}]])}},'Adicionar os 7 acordes'));
-      pe.append(h('button',{class:'bt',onclick:ouve},'Ouvir'),h('button',{class:'bt p',onclick:()=>{if(S.chords.length>=40){aviso('Limite de 40 acordes. Remova alguns para adicionar.');return}S.chords.push({...a0});salva();desPads();aviso(acorde(a0).nome+' adicionado')}},'Adicionar'))}
+          const novos=SC[md].u.map((t,i)=>({r:grafia(a0.r,t),q:qs[i],inv:0,oct:0}));if(S.chords.length+7>40){aviso(tr('Limite de 40 acordes. Remova alguns para adicionar.'));return}
+          S.chords.push(...novos);salva();desPads();aviso(tr('Sete acordes adicionados'),[['Desfazer',()=>{S.chords=S.chords.filter(x=>!novos.includes(x));salva();desPads()}]])}},'Adicionar os 7 acordes'));
+      pe.append(h('button',{class:'bt',onclick:ouve},'Ouvir'),h('button',{class:'bt p',onclick:()=>{if(S.chords.length>=40){aviso(tr('Limite de 40 acordes. Remova alguns para adicionar.'));return}S.chords.push({...a0});salva();desPads();aviso(tf('{x} adicionado',{x:cifraTela(acorde(a0).nome)}))}},'Adicionar'))}
     v()}
 };
 
@@ -925,38 +1039,59 @@ function defModo(m){
   if(S.mode===m)return;soltaTudo();S.mode=m;editando=false;sel=-1;if(folha==='acorde')fecha();modoTxt();rastro.length=0;if(m==='chord')desPads();layout();
   if(m==='chord'&&S.chords.length)garanteVisivel(rows[0],S.chords.flatMap(c=>acorde(c).v.map(x=>x.n)));salva()}
 $$('[data-m]').forEach(b=>b.onclick=()=>defModo(b.dataset.m));
-$('#bSus').onclick=()=>{const k=Object.keys(SUS),v=k[(k.indexOf(S.sus)+1)%3];defSus(v);aviso(SUS[v][0]+': '+SUS[v][1].charAt(0).toLowerCase()+SUS[v][1].slice(1));if(folha==='ajustes')abre('ajustes')};
+$('#bSus').onclick=()=>{const k=Object.keys(SUS),v=k[(k.indexOf(S.sus)+1)%3];defSus(v);const d=tr(SUS[v][1]);aviso(tr(SUS[v][0])+': '+d.charAt(0).toLowerCase()+d.slice(1));if(folha==='ajustes')abre('ajustes')};
 const rot=(s,i,t,c)=>$(s).innerHTML=ic(i)+(t?`<span class="${c||'t1'}">${t}</span>`:'');
-rot('#bMet','met');rot('#bMet2','met');rot('#bEsc','esc','Escalas');rot('#bGrs','lista','Gravações');rot('#bAju','aju','Ajustes');rot('#bCheia','cheia','Tela cheia');rot('#bVolta','volta');rot('#bIni','ini');rot('#bMenos','menos');rot('#bMais','mais');rot('#bLoop','loop');
+const rotBarra=()=>{rot('#bEsc','esc',tr('Escalas'));rot('#bGrs','lista',tr('Gravações'));rot('#bAju','aju',tr('Ajustes'));rot('#bCheia','cheia',tr('Tela cheia'))};
+rot('#bMet','met');rot('#bMet2','met');rot('#bVolta','volta');rot('#bIni','ini');rot('#bMenos','menos');rot('#bMais','mais');rot('#bLoop','loop');
 $('#bMet').onclick=$('#bMet2').onclick=()=>metro(!M.on);
 $('#bMetP').onclick=()=>alterna('metro');$('#bEsc').onclick=()=>alterna('escalas');$('#bGrs').onclick=()=>alterna('gravacoes');$('#bAju').onclick=()=>alterna('ajustes');$('#bRec').onclick=grava;
 if(!document.fullscreenEnabled)$('#bCheia').hidden=true;
-$('#bCheia').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen({navigationUI:'hide'});if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{})}}catch(e){aviso('Este navegador não permitiu a tela cheia')}};
+$('#bCheia').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen({navigationUI:'hide'});if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{})}}catch(e){aviso(tr('Este navegador não permitiu a tela cheia'))}};
 $('#bVolta').onclick=()=>P.fecha();$('#bPlay').onclick=()=>P.playing?P.pausa():P.toca();$('#bIni').onclick=()=>{const e=P.playing;P.reinicia();if(e)P.toca()};
 $('#bMenos').onclick=()=>P.vel(-1);$('#bMais').onclick=()=>P.vel(1);
-$('#bEspera').onclick=()=>{if(P.playing){P.at=P.tempo();P.b={a:now(),s:P.at}}S.wait=!S.wait;P.txt();salva();aviso(S.wait?'A cascata espera você acertar cada nota':'A cascata segue sem esperar')};
-$('#bLoop').onclick=()=>{S.loop=!S.loop;P.txt();salva();aviso(S.loop?'Repetir ligado':'Repetir desligado')};
+$('#bEspera').onclick=()=>{if(P.playing){P.at=P.tempo();P.b={a:now(),s:P.at}}S.wait=!S.wait;P.txt();salva();aviso(tr(S.wait?'A cascata espera você acertar cada nota':'A cascata segue sem esperar'))};
+$('#bLoop').onclick=()=>{S.loop=!S.loop;P.txt();salva();aviso(tr(S.loop?'Repetir ligado':'Repetir desligado'))};
 $$('[data-p]').forEach(b=>b.onclick=()=>P.modo(b.dataset.p));
 const ps=$('#pos');let segue=false;
 ps.addEventListener('pointerdown',()=>{P.arrasta=true;segue=P.playing;if(segue)P.pausa()});
 ps.addEventListener('input',()=>P.vaiPara(ps.value/1000*(P.m.fim+P.m.entrada)-P.m.entrada));
 ['pointerup','pointercancel'].forEach(t=>ps.addEventListener(t,()=>{if(!P.arrasta)return;P.arrasta=false;if(segue)P.toca()}));
 
+/* ───────── troca de idioma ───────── */
+$$('#app [aria-label]').forEach(e=>{if(!e._ta)e._ta=e.getAttribute('aria-label')});
+$$('[data-m],[data-p],#bSus small,#bEspera').forEach(e=>e.dataset.t=e.textContent);
+const local=()=>IDIOMAS.find(i=>i[0]===lang)[2];
+function traduz(l){
+  lang=l;SOL.splice(0,7,...NOTAS[l]);document.documentElement.lang=local();
+  $$('[aria-label]').forEach(e=>{if(e._ta)e.setAttribute('aria-label',tr(e._ta))});$$('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));
+  rotBarra();susTxt();recTxt();P.txt();rows.forEach(r=>r.sig='');layout();if(S.mode==='chord')desPads();
+  if(folha){const y=$('#sheet .corpo').scrollTop;abre(folha);$('#sheet .corpo').scrollTop=y}}
+function perguntaIdioma(){ // só na primeira visita; depois fica em Ajustes
+  const d=h('dialog',{id:'idioma'}),usa=l=>{
+    if(S.novo){S.names=l!=='en';S.ciph=l==='en';delete S.novo} // em inglês o costume é C, D, E
+    S.lang=l;traduz(l);salvaJa();if(d.close)d.close();d.remove()};
+  d.append(h('span',{html:ic('globo')}),h('h2',{},'Idioma / Language'),
+    h('div',{},IDIOMAS.map(([l,n,t])=>h('button',{class:'bt'+(l===lang?' p':''),lang:t,autofocus:l===lang,onclick:()=>usa(l)},n))),h('p',{},'Dá para mudar depois em Ajustes.'));
+  d.addEventListener('cancel',e=>{e.preventDefault();usa(lang)});document.body.append(d);if(d.showModal)d.showModal();else d.setAttribute('open','')}
+
 /* ───────── ciclo de vida ───────── */
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(t=>addEventListener(t,()=>A.acorda(),{capture:true,passive:true}));
 addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
 ['gesturestart','dblclick'].forEach(t=>addEventListener(t,e=>e.preventDefault()));
 addEventListener('blur',()=>{tecl.forEach(x=>solta(x));tecl.clear()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){soltaTudo();if(P.playing)P.pausa()}else acende()});
+addEventListener('pagehide',()=>{if(sv)salvaJa()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(sv)salvaJa();soltaTudo();if(P.playing)P.pausa()}else acende()});
 new ResizeObserver(()=>layout()).observe(main);
 
 const temE=S.left[0]!=null;
-layout();
+lang=DIC[S.lang]||S.lang==='pt'?S.lang:detecta();if(S.novo){S.names=lang!=='en';S.ciph=lang==='en'}
+traduz(lang);
 if(temE)rows.forEach((r,i)=>vai(r,Math.round(S.left[i]||0)));
 else{const c=23-7*Math.floor((oct()-1)/2);vai(rows[0],c);vai(rows[1],c-7*Math.min(oct(),2))}
 modoTxt();susTxt();metTxt();recTxt();P.txt();marcaEscala();if(S.mode==='chord'){desPads();layout()}
 if(document.fonts&&document.fonts.load)document.fonts.load('650 20px Acid','♯♭𝄪𝄫').then(()=>{rows.forEach(r=>r.sig='');layout();if(S.mode==='chord')desPads()}).catch(()=>{});
 A.init();
+if(!S.lang)perguntaIdioma();
 })();
 </script>
 </body>
